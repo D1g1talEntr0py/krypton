@@ -77,6 +77,12 @@ export class Krypton {
 		SHA_512: 'SHA-512'
 	} as const;
 
+	static NamedCurve = {
+		P_256: 'P-256',
+		P_384: 'P-384',
+		P_521: 'P-521'
+	} as const;
+
 	/**
 	 * Encodes a string into a Uint8Array
 	 *
@@ -340,8 +346,8 @@ export class Krypton {
 			case Krypton.Algorithm.AES_GCM: return { name: algorithm, length: 256 };
 			case Krypton.Algorithm.RSA_OAEP: return { name: algorithm, modulusLength: options?.modulusLength ?? 4096, publicExponent: new Uint8Array([1, 0, 1]), hash: options?.hash ?? Krypton.Hash.SHA_512 };
 			case Krypton.Algorithm.HMAC: return { name: algorithm, hash: options?.hash ?? Krypton.Hash.SHA_256 };
-			case Krypton.Algorithm.ECDSA: return { name: algorithm, namedCurve: options?.namedCurve ?? 'P-256' };
-			case Krypton.Algorithm.ECDH: return { name: algorithm, namedCurve: options?.namedCurve ?? 'P-256' };
+			case Krypton.Algorithm.ECDSA: return { name: algorithm, namedCurve: options?.namedCurve ?? 'P-384' };
+			case Krypton.Algorithm.ECDH: return { name: algorithm, namedCurve: options?.namedCurve ?? 'P-384' };
 			default: throw new Error(`Unsupported algorithm ${algorithm}`);
 		}
 	}

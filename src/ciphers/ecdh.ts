@@ -29,14 +29,11 @@ export class EcdhCipher {
 	 * @returns A promise that resolves to a new EcdhCipher instance
 	 */
 	static async create(options?: { keyPair?: CryptoKeyPair; namedCurve?: EcdhNamedCurve }): Promise<EcdhCipher> {
-		if (options?.keyPair) {
-			return new EcdhCipher(options.keyPair.publicKey, options.keyPair.privateKey);
-		}
+		if (options?.keyPair) { return new EcdhCipher(options.keyPair.publicKey, options.keyPair.privateKey) }
 
-		const namedCurve = options?.namedCurve ?? 'P-256';
-		const keyPair = await crypto.subtle.generateKey({ name: Krypton.Algorithm.ECDH, namedCurve }, true, ['deriveKey', 'deriveBits']);
+		const { publicKey, privateKey } = await crypto.subtle.generateKey({ name: Krypton.Algorithm.ECDH, namedCurve: options?.namedCurve ?? Krypton.NamedCurve.P_384 }, true, [ Krypton.KeyUsage.deriveKey, Krypton.KeyUsage.deriveBits ]);
 
-		return new EcdhCipher(keyPair.publicKey, keyPair.privateKey);
+		return new EcdhCipher(publicKey, privateKey);
 	}
 
 	/**

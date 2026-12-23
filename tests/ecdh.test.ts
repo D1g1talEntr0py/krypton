@@ -11,9 +11,14 @@ describe('EcdhCipher', () => {
 		});
 
 		it('should create from an existing key pair', async () => {
-			const keyPair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey', 'deriveBits']) as CryptoKeyPair;
+			const keyPair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-384' }, true, [ 'deriveKey', 'deriveBits' ]) as CryptoKeyPair;
 			const ecdh = await EcdhCipher.create({ keyPair });
 			expect(ecdh).toBeInstanceOf(EcdhCipher);
+		});
+
+		it('should respect an explicitly requested P-256 curve', async () => {
+			const ecdh = await Krypton.create('ECDH', { namedCurve: 'P-256' });
+			expect(await ecdh.exportPublicKey()).toHaveProperty('crv', 'P-256');
 		});
 	});
 
@@ -25,8 +30,8 @@ describe('EcdhCipher', () => {
 			const alicePublicJwk = await alice.exportPublicKey();
 			const bobPublicJwk = await bob.exportPublicKey();
 
-			const alicePublicKey = await crypto.subtle.importKey('jwk', alicePublicJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, []);
-			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, []);
+			const alicePublicKey = await crypto.subtle.importKey('jwk', alicePublicJwk, { name: 'ECDH', namedCurve: 'P-384' }, true, []);
+			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-384' }, true, []);
 
 			const aliceSharedKey = await alice.deriveKey(bobPublicKey);
 			const bobSharedKey = await bob.deriveKey(alicePublicKey);
@@ -46,8 +51,8 @@ describe('EcdhCipher', () => {
 			const alicePublicJwk = await alice.exportPublicKey();
 			const bobPublicJwk = await bob.exportPublicKey();
 
-			const alicePublicKey = await crypto.subtle.importKey('jwk', alicePublicJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, []);
-			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, []);
+			const alicePublicKey = await crypto.subtle.importKey('jwk', alicePublicJwk, { name: 'ECDH', namedCurve: 'P-384' }, true, []);
+			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-384' }, true, []);
 
 			const aliceSharedKey = await alice.deriveKey(bobPublicKey);
 			const bobSharedKey = await bob.deriveKey(alicePublicKey);
@@ -65,7 +70,7 @@ describe('EcdhCipher', () => {
 			const bob = await Krypton.create('ECDH');
 
 			const bobPublicJwk = await bob.exportPublicKey();
-			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, []);
+			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-384' }, true, []);
 
 			const hmacKey = await alice.deriveKey(bobPublicKey, { name: 'HMAC', hash: 'SHA-256', length: 256 });
 			expect(hmacKey.algorithm.name).toBe('HMAC');
@@ -80,7 +85,7 @@ describe('EcdhCipher', () => {
 			const alice = await Krypton.create('ECDH');
 			const bob = await Krypton.create('ECDH');
 			const bobPublicJwk = await bob.exportPublicKey();
-			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, []);
+			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-384' }, true, []);
 
 			const key = await alice.deriveKey(bobPublicKey, { name: 'HMAC', hash: 'SHA-256', length: 256 }, { extractable: false, usages: ['sign'] });
 			expect(key.usages).toEqual(['sign']);
@@ -89,21 +94,35 @@ describe('EcdhCipher', () => {
 	});
 
 	describe('deriveBits', () => {
-		it('should derive raw bits from the shared secret', async () => {
+		it('should default to 256 raw bits from the shared secret', async () => {
 			const alice = await Krypton.create('ECDH');
 			const bob = await Krypton.create('ECDH');
 
 			const alicePublicJwk = await alice.exportPublicKey();
 			const bobPublicJwk = await bob.exportPublicKey();
 
-			const alicePublicKey = await crypto.subtle.importKey('jwk', alicePublicJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, []);
-			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, []);
+			const alicePublicKey = await crypto.subtle.importKey('jwk', alicePublicJwk, { name: 'ECDH', namedCurve: 'P-384' }, true, []);
+			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-384' }, true, []);
 
 			const aliceBits = await alice.deriveBits(bobPublicKey);
 			const bobBits = await bob.deriveBits(alicePublicKey);
 
 			expect(aliceBits).toBeInstanceOf(ArrayBuffer);
-			expect(aliceBits.byteLength).toBe(32); // 256 bits
+			expect(aliceBits.byteLength).toBe(32);
+			expect(new Uint8Array(aliceBits)).toEqual(new Uint8Array(bobBits));
+		});
+
+		it('should derive all 384 bits explicitly from a default P-384 key', async () => {
+			const alice = await Krypton.create('ECDH');
+			const bob = await Krypton.create('ECDH');
+			const alicePublicJwk = await alice.exportPublicKey();
+			const bobPublicJwk = await bob.exportPublicKey();
+			const alicePublicKey = await crypto.subtle.importKey('jwk', alicePublicJwk, { name: 'ECDH', namedCurve: 'P-384' }, true, []);
+			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-384' }, true, []);
+
+			const aliceBits = await alice.deriveBits(bobPublicKey, 384);
+			const bobBits = await bob.deriveBits(alicePublicKey, 384);
+			expect(aliceBits.byteLength).toBe(48);
 			expect(new Uint8Array(aliceBits)).toEqual(new Uint8Array(bobBits));
 		});
 
@@ -112,7 +131,7 @@ describe('EcdhCipher', () => {
 			const bob = await Krypton.create('ECDH');
 
 			const bobPublicJwk = await bob.exportPublicKey();
-			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, []);
+			const bobPublicKey = await crypto.subtle.importKey('jwk', bobPublicJwk, { name: 'ECDH', namedCurve: 'P-384' }, true, []);
 
 			const bits = await alice.deriveBits(bobPublicKey, 128);
 			expect(bits.byteLength).toBe(16); // 128 bits
@@ -124,7 +143,7 @@ describe('EcdhCipher', () => {
 			const ecdh = await Krypton.create('ECDH');
 			const jwk = await ecdh.exportPublicKey();
 			expect(jwk).toHaveProperty('kty', 'EC');
-			expect(jwk).toHaveProperty('crv', 'P-256');
+			expect(jwk).toHaveProperty('crv', 'P-384');
 		});
 
 		it('should export private key as JWK', async () => {

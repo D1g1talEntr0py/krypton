@@ -125,6 +125,16 @@ describe('Krypton', () => {
 			expect(ecdh.publicKey.usages).toEqual([]);
 		});
 
+		it.each([Krypton.Algorithm.ECDSA, Krypton.Algorithm.ECDH])('should default %s keys to P-384 and allow P-256 overrides', async (algorithm) => {
+			const defaultPair = await Krypton.generateKey(algorithm) as CryptoKeyPair;
+			const explicitPair = await Krypton.generateKey(algorithm, { namedCurve: Krypton.NamedCurve.P_256 }) as CryptoKeyPair;
+
+			expect(defaultPair.publicKey.algorithm).toMatchObject({ namedCurve: Krypton.NamedCurve.P_384 });
+			expect(defaultPair.privateKey.algorithm).toMatchObject({ namedCurve: Krypton.NamedCurve.P_384 });
+			expect(explicitPair.publicKey.algorithm).toMatchObject({ namedCurve: Krypton.NamedCurve.P_256 });
+			expect(explicitPair.privateKey.algorithm).toMatchObject({ namedCurve: Krypton.NamedCurve.P_256 });
+		});
+
 		it('should allow explicit usages to override algorithm defaults', async () => {
 			const key = await Krypton.generateKey(Krypton.Algorithm.HMAC, { usages: ['sign'] }) as CryptoKey;
 			expect(key.usages).toEqual(['sign']);

@@ -11,10 +11,10 @@ describe('EcdsaCipher', () => {
 		});
 
 		it('should use the requested curve when generating a key pair', async () => {
-			const ecdsa = await EcdsaCipher.create({ namedCurve: 'P-384' });
+			const ecdsa = await EcdsaCipher.create({ namedCurve: 'P-256' });
 			const publicKey = await ecdsa.exportPublicKey();
 
-			expect(publicKey.crv).toBe('P-384');
+			expect(publicKey.crv).toBe('P-256');
 		});
 
 		it('should create from an existing key pair', async () => {
@@ -87,8 +87,8 @@ describe('EcdsaCipher', () => {
 			const publicKeyJwk = await ecdsa1.exportPublicKey();
 			const privateKeyJwk = await ecdsa1.exportPrivateKey();
 
-			const publicKey = await crypto.subtle.importKey('jwk', publicKeyJwk, { name: 'ECDSA', namedCurve: 'P-256' }, true, ['verify']);
-			const privateKey = await crypto.subtle.importKey('jwk', privateKeyJwk, { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+			const publicKey = await crypto.subtle.importKey('jwk', publicKeyJwk, { name: 'ECDSA', namedCurve: 'P-384' }, true, ['verify']);
+			const privateKey = await crypto.subtle.importKey('jwk', privateKeyJwk, { name: 'ECDSA', namedCurve: 'P-384' }, true, ['sign']);
 
 			const ecdsa2 = await EcdsaCipher.create({ keyPair: { publicKey, privateKey } });
 			const isValid = await ecdsa2.verify(signature, data);
@@ -101,7 +101,7 @@ describe('EcdsaCipher', () => {
 			const ecdsa = await Krypton.create('ECDSA');
 			const jwk = await ecdsa.exportPublicKey();
 			expect(jwk).toHaveProperty('kty', 'EC');
-			expect(jwk).toHaveProperty('crv', 'P-256');
+			expect(jwk).toHaveProperty('crv', 'P-384');
 		});
 
 		it('should export private key as JWK', async () => {
