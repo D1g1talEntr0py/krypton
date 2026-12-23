@@ -261,13 +261,9 @@ export class Krypton {
 		switch (algorithm) {
 			case Krypton.Algorithm.AES_CTR:
 			case Krypton.Algorithm.AES_CBC: {
-				if (options?.additionalData !== undefined) {
-					throw new Error('additionalData is only supported with AES-GCM');
-				}
+				if (options?.additionalData !== undefined) { throw new Error('additionalData is only supported with AES-GCM') }
 
-				return algorithm === Krypton.Algorithm.AES_CTR
-					? { name: algorithm, counter: Krypton.randomValues(), length: 128 }
-					: { name: algorithm, iv: Krypton.randomValues() };
+				return algorithm === Krypton.Algorithm.AES_CTR ? { name: algorithm, counter: Krypton.randomValues(), length: 128 } : { name: algorithm, iv: Krypton.randomValues() };
 			}
 			case Krypton.Algorithm.AES_GCM: {
 				const params: AesGcmParams = { name: algorithm, iv: Krypton.randomValues(96), tagLength: 128 };
@@ -350,7 +346,7 @@ export class Krypton {
 			case Krypton.Algorithm.AES_CTR:
 			case Krypton.Algorithm.AES_CBC:
 			case Krypton.Algorithm.AES_GCM: return { name: algorithm, length: 256 };
-			case Krypton.Algorithm.RSA_OAEP: return { name: algorithm, modulusLength: options?.modulusLength ?? 4096, publicExponent: new Uint8Array([1, 0, 1]), hash: options?.hash ?? Krypton.Hash.SHA_512 };
+			case Krypton.Algorithm.RSA_OAEP: return { name: algorithm, modulusLength: options?.modulusLength ?? 4096, publicExponent: new Uint8Array([ 1, 0, 1 ]), hash: options?.hash ?? Krypton.Hash.SHA_512 };
 			case Krypton.Algorithm.HMAC: return { name: algorithm, hash: options?.hash ?? Krypton.Hash.SHA_256 };
 			case Krypton.Algorithm.ECDSA: return { name: algorithm, namedCurve: options?.namedCurve ?? 'P-384' };
 			case Krypton.Algorithm.ECDH: return { name: algorithm, namedCurve: options?.namedCurve ?? 'P-384' };
@@ -379,8 +375,7 @@ export class Krypton {
 	 * @returns A promise that resolves to the signature as an ArrayBuffer
 	 */
 	static async sign(algorithm: AlgorithmIdentifier | RsaPssParams | EcdsaParams, key: CryptoKey, data: string | BufferSource): Promise<ArrayBuffer> {
-		const encodedData = typeof data === 'string' ? Krypton.#textEncoder.encode(data) : data;
-		return await crypto.subtle.sign(algorithm, key, encodedData);
+		return await crypto.subtle.sign(algorithm, key, typeof data === 'string' ? Krypton.#textEncoder.encode(data) : data);
 	}
 
 	/**
@@ -406,7 +401,7 @@ export class Krypton {
 	 * @param options - Additional options for the derived key
 	 * @returns A promise that resolves to the derived key
 	 */
-	static async deriveKey(algorithm: Pbkdf2Params | HkdfParams, baseKey: CryptoKey, derivedKeyAlgorithm: AesKeyGenParams | HmacKeyGenParams, { extractable = false, usages = [Krypton.KeyUsage.encrypt, Krypton.KeyUsage.decrypt] }: { extractable?: boolean; usages?: KeyUsage[] } = {}): Promise<CryptoKey> {
+	static async deriveKey(algorithm: Pbkdf2Params | HkdfParams, baseKey: CryptoKey, derivedKeyAlgorithm: AesKeyGenParams | HmacKeyGenParams, { extractable = false, usages = [ Krypton.KeyUsage.encrypt, Krypton.KeyUsage.decrypt ] }: { extractable?: boolean; usages?: KeyUsage[] } = {}): Promise<CryptoKey> {
 		return await crypto.subtle.deriveKey(algorithm, baseKey, derivedKeyAlgorithm, extractable, usages);
 	}
 
@@ -419,7 +414,7 @@ export class Krypton {
 	 */
 	static async importKeyMaterial(password: string | BufferSource, algorithm: string = Krypton.Algorithm.PBKDF2): Promise<CryptoKey> {
 		const keyData = typeof password === 'string' ? Krypton.#textEncoder.encode(password) : password;
-		return await crypto.subtle.importKey('raw', keyData, algorithm, false, [Krypton.KeyUsage.deriveKey, Krypton.KeyUsage.deriveBits]);
+		return await crypto.subtle.importKey('raw', keyData, algorithm, false, [ Krypton.KeyUsage.deriveKey, Krypton.KeyUsage.deriveBits ]);
 	}
 
 	/**

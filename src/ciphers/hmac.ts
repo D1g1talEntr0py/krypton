@@ -33,12 +33,12 @@ export class HmacCipher implements SigningCipher {
 		}
 
 		if (options?.key) {
-			const importedKey = await Krypton.importKey(options.key, Krypton.Algorithm.HMAC, Krypton.KeyFormat.JWK, { usages: ['sign', 'verify'], hash });
+			const importedKey = await Krypton.importKey(options.key, Krypton.Algorithm.HMAC, Krypton.KeyFormat.JWK, { usages: [ Krypton.KeyUsage.sign, Krypton.KeyUsage.verify ], hash });
 
 			return new HmacCipher(importedKey);
 		}
 
-		const generatedKey = await Krypton.generateKey(Krypton.Algorithm.HMAC, { usages: ['sign', 'verify'], hash }) as CryptoKey;
+		const generatedKey = await Krypton.generateKey(Krypton.Algorithm.HMAC, { usages: [ Krypton.KeyUsage.sign, Krypton.KeyUsage.verify ], hash }) as CryptoKey;
 
 		return new HmacCipher(generatedKey);
 	}

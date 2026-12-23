@@ -64,7 +64,7 @@ export class AesCipher implements EncryptionCipher {
 
 	/**
 	 * Encrypts the data using the algorithm specified when the AesCipher was created.
-	 * A fresh IV/nonce is generated for each call and prepended to the ciphertext.
+	 * A fresh IV/nonce is generated for each call and prepended to the cipher text.
 	 *
 	 * @param data - The data to encrypt
 	 * @param additionalData - Optional additional authenticated data (only for GCM mode)
@@ -98,7 +98,7 @@ export class AesCipher implements EncryptionCipher {
 
 	/**
 	 * Decrypts data without interpreting the plaintext as UTF-8.
-	 * Expects the IV to be prepended to the ciphertext (as produced by {@link encrypt}).
+	 * Expects the IV to be prepended to the cipher text (as produced by {@link encrypt}).
 	 *
 	 * @param data - The data to decrypt (with IV prepended)
 	 * @param additionalData - Optional additional authenticated data (only for GCM mode)
@@ -106,9 +106,7 @@ export class AesCipher implements EncryptionCipher {
 	 * @throws {Error} If the decryption fails
 	 */
 	async decryptBytes(data: BufferSource, additionalData?: BufferSource): Promise<ArrayBuffer> {
-		const dataBytes = ArrayBuffer.isView(data)
-			? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
-			: new Uint8Array(data);
+		const dataBytes = ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : new Uint8Array(data);
 		const ivLength = AesCipher.#getIvLength(this.#mode);
 		const parameters = AesCipher.#rebuildParameters(this.#algorithm, this.#mode, dataBytes.subarray(0, ivLength), additionalData);
 
