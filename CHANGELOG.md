@@ -1,3 +1,52 @@
+## [5.0.0](https://github.com/D1g1talEntr0py/krypton/compare/v4.0.0...v5.0.0) (2026-12-23)
+
+### ⚠ BREAKING CHANGES
+
+* **crypto:** Krypton can no longer be instantiated, and generateParameters only accepts Krypton.Algorithm values instead of any string. Call Krypton's static methods directly and pass Krypton.Algorithm constants.
+* **crypto:** ECDSA and ECDH keys now default to the P-384 curve instead of P-256. Pass `namedCurve: 'P-256'` (or `Krypton.NamedCurve.P_256`) to keep generating P-256 keys.
+
+### Features
+
+* **crypto:** default ECDSA and ECDH keys to P-384 (2539c723fd46f170acea9410462f388457f7dbe6)
+- Add Krypton.NamedCurve constants for P-256, P-384, and P-521
+- Default ECDSA and ECDH key generation to the P-384 curve
+- Default EcdhCipher.create to P-384 and use KeyUsage constants for its key pair
+- Update ECDH and ECDSA tests for P-384 defaults and cover explicit P-256 overrides
+- Add a test that derives the full 384 bits from a default ECDH key
+
+
+### Bug Fixes
+
+* **deps:** update vulnerable development dependencies (0f0013daa06c6cfb22937835c69f8bac5a84fc56)
+- Update cross-spawn to 7.1.2 to resolve GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh (high), and GHSA-w3gc-668g-rf8f (high)
+- Update minimatch to 11.0.21 to resolve GHSA-cf2h-pxjq-68xw (high), GHSA-c859-jr93-m5j4 (moderate), and GHSA-hqmv-qgp3-jx75 (moderate)
+- Update ws to 8.23.4 to resolve GHSA-37g9-w4hg-h9qr (high)
+- Update Vite to 8.4.5 to resolve GHSA-p4f5-76q4-ffq7 (critical)
+- Upgrade pnpm, TypeScript, and the build and test tooling
+- Keep typed ESLint rules on the TypeScript 6 API while building with TypeScript 7
+
+* **publish:** drop unsupported --force flag from release build (2ec5fccd0f684e9de712daf668282bb44d3e6aa4)
+- Remove the --force option from the semantic-release prepare build command because tsbuild 4 no longer supports it
+
+
+### Code Refactoring
+
+* **crypto:** tighten Krypton static API types (3035706cde814b02d00956d8683d5866eccc1a83)
+- Make the Krypton constructor private and throw when it is called
+- Restrict generateParameters to Krypton.Algorithm values
+- Add EncryptionParameters and TypedArrayBuffer type aliases for encryption and random value signatures
+- Add the PrimaryKeyFormat type and use it for EcdhCipher key export signatures
+- Update the unsupported-algorithm test to pass a typed algorithm
+
+
+### Styles
+
+* **ciphers:** use KeyUsage constants and condense formatting (fa5b98bef6fdadbb1c2e5cc3fe9d218677c07c9a)
+- Use Krypton.KeyUsage constants for default HMAC and ECDH derived key usages
+- Collapse multi-line conditionals and ternaries in AES and Krypton parameter handling
+- Inline encoded data in Krypton.sign
+- Add spacing inside array literals for key usages and the RSA public exponent
+
 ## [4.0.0](https://github.com/D1g1talEntr0py/krypton/compare/v3.0.0...v4.0.0) (2026-11-09)
 
 ### ⚠ BREAKING CHANGES
