@@ -29,6 +29,10 @@ export type CipherOptionsMap = { [K in AesAlgorithm]: { key?: Parameters<typeof 
 	'ECDH': Parameters<typeof EcdhCipher.create>[0];
 };
 
+type Algorithm = typeof Krypton.Algorithm[keyof typeof Krypton.Algorithm];
+type EncryptionParameters = AesCtrParams | AesCbcParams | AesGcmParams | RsaOaepParams;
+type TypedArrayBuffer = Uint32Array<ArrayBuffer> | Uint16Array<ArrayBuffer> | Uint8Array<ArrayBuffer>;
+
 /**
  * Krypton is a simple wrapper around the Web Crypto API that provides a unified interface for encryption, decryption, key management, and other cryptographic operations. It supports multiple algorithms including AES, RSA, HMAC, ECDSA, and ECDH.
  *
@@ -39,6 +43,8 @@ export type CipherOptionsMap = { [K in AesAlgorithm]: { key?: Parameters<typeof 
 export class Krypton {
 	static #textEncoder = new TextEncoder();
 	static #textDecoder = new TextDecoder();
+
+	private constructor() { throw new Error('Krypton cannot be instantiated') }
 
 	static Algorithm = {
 		AES_CBC: 'AES-CBC',
@@ -121,7 +127,7 @@ export class Krypton {
 	 * @returns A typed array containing the random values
 	 * @throws {Error} If size is not a positive whole-byte integer within Web Crypto's 65536-byte limit
 	 */
-	static randomValues(size: number = 128): Uint32Array<ArrayBuffer> | Uint16Array<ArrayBuffer> | Uint8Array<ArrayBuffer> {
+	static randomValues(size: number = 128): TypedArrayBuffer {
 		if (!Number.isInteger(size) || size <= 0 || size > 524288 || size % 8 !== 0) {
 			throw new Error(`Invalid size ${size}: must be a positive integer divisible by 8 and no greater than 524288 bits`);
 		}
@@ -213,7 +219,7 @@ export class Krypton {
 	 * @returns A promise that resolves to the encrypted data as an ArrayBuffer
 	 * @throws {Error} If the encryption fails
 	 */
-	static async encrypt(parameters: AesCtrParams | AesCbcParams | AesGcmParams | RsaOaepParams, key: CryptoKey, data: string | BufferSource): Promise<ArrayBuffer> {
+	static async encrypt(parameters: EncryptionParameters, key: CryptoKey, data: string | BufferSource): Promise<ArrayBuffer> {
 		return await crypto.subtle.encrypt(parameters, key, typeof data === 'string' ? Krypton.#textEncoder.encode(data) : data);
 	}
 
@@ -226,7 +232,7 @@ export class Krypton {
 	 * @returns A promise that resolves to the decrypted data as a string
 	 * @throws {Error} If the decryption fails
 	 */
-	static async decrypt(parameters: AesCtrParams | AesCbcParams | AesGcmParams | RsaOaepParams, key: CryptoKey, data: BufferSource): Promise<string> {
+	static async decrypt(parameters: EncryptionParameters, key: CryptoKey, data: BufferSource): Promise<string> {
 		return Krypton.#textDecoder.decode(await Krypton.decryptBytes(parameters, key, data));
 	}
 
@@ -239,7 +245,7 @@ export class Krypton {
 	 * @returns A promise that resolves to the decrypted bytes as an ArrayBuffer
 	 * @throws {Error} If the decryption fails
 	 */
-	static async decryptBytes(parameters: AesCtrParams | AesCbcParams | AesGcmParams | RsaOaepParams, key: CryptoKey, data: BufferSource): Promise<ArrayBuffer> {
+	static async decryptBytes(parameters: EncryptionParameters, key: CryptoKey, data: BufferSource): Promise<ArrayBuffer> {
 		return await crypto.subtle.decrypt(parameters, key, data);
 	}
 
@@ -251,7 +257,7 @@ export class Krypton {
 	 * @returns The parameters for the encryption/decryption
 	 * @throws {Error} If the algorithm is not supported
 	 */
-	static generateParameters(algorithm: string = Krypton.Algorithm.AES_GCM, options?: { additionalData?: BufferSource }): AesCtrParams | AesCbcParams | AesGcmParams | RsaOaepParams {
+	static generateParameters(algorithm: Algorithm = Krypton.Algorithm.AES_GCM, options?: { additionalData?: BufferSource }): EncryptionParameters {
 		switch (algorithm) {
 			case Krypton.Algorithm.AES_CTR:
 			case Krypton.Algorithm.AES_CBC: {
@@ -281,7 +287,7 @@ export class Krypton {
 	 * @returns A typed array of the specified size
 	 * @throws {Error} If the size is invalid
 	 */
-	static #createTypedArray(size: number = 128): Uint32Array<ArrayBuffer> | Uint16Array<ArrayBuffer> | Uint8Array<ArrayBuffer> {
+	static #createTypedArray(size: number = 128): TypedArrayBuffer {
 		switch (true) {
 			case size % 32 === 0: return new Uint32Array(size / 32);
 			case size % 16 === 0: return new Uint16Array(size / 16);

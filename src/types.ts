@@ -4,6 +4,7 @@ export type AesAlgorithm = `AES-${AesMode}`;
 export type HashAlgorithm = `SHA-${1 | 256 | 384 | 512}`;
 export type NamedCurve = `P-${256 | 384 | 521}`;
 export type CipherAlgorithm = AesAlgorithm | 'RSA-OAEP' | 'HMAC' | 'ECDSA' | 'ECDH';
+export type PrimaryKeyFormat = 'jwk';
 
 // Cipher-specific algorithm types derived from base types
 export type RsaHashAlgorithm = HashAlgorithm;

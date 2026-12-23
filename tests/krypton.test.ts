@@ -417,7 +417,7 @@ describe('Krypton', () => {
 		});
 
 		it('should throw for unsupported algorithm', () => {
-			expect(() => Krypton.generateParameters('INVALID')).toThrow('Unsupported algorithm');
+			expect(() => Krypton.generateParameters(Krypton.Algorithm.ECDSA)).toThrow('Unsupported algorithm');
 		});
 	});
 

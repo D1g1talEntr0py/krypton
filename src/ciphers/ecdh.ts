@@ -1,5 +1,5 @@
 import { Krypton } from '../krypton.js';
-import type { EcdhNamedCurve } from '../types.js';
+import type { EcdhNamedCurve, PrimaryKeyFormat } from '../types.js';
 
 /**
  * ECDH cipher for the Web Crypto API.
@@ -42,7 +42,7 @@ export class EcdhCipher {
 	 * @param format - The format to export the key in (default: JWK)
 	 * @returns A promise that resolves to JsonWebKey when format is 'jwk', otherwise ArrayBuffer
 	 */
-	async exportPublicKey<F extends KeyFormat = 'jwk'>(format?: F): Promise<F extends 'jwk' ? JsonWebKey : ArrayBuffer> {
+	async exportPublicKey<F extends KeyFormat = PrimaryKeyFormat>(format?: F): Promise<F extends PrimaryKeyFormat ? JsonWebKey : ArrayBuffer> {
 		return await Krypton.exportKey(this.#publicKey, format);
 	}
 
@@ -52,7 +52,7 @@ export class EcdhCipher {
 	 * @param format - The format to export the key in (default: JWK)
 	 * @returns A promise that resolves to JsonWebKey when format is 'jwk', otherwise ArrayBuffer
 	 */
-	async exportPrivateKey<F extends KeyFormat = 'jwk'>(format?: F): Promise<F extends 'jwk' ? JsonWebKey : ArrayBuffer> {
+	async exportPrivateKey<F extends KeyFormat = PrimaryKeyFormat>(format?: F): Promise<F extends PrimaryKeyFormat ? JsonWebKey : ArrayBuffer> {
 		return await Krypton.exportKey(this.#privateKey, format);
 	}
 
