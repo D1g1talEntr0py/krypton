@@ -21,7 +21,7 @@
   "engines": {
     "node": ">=24.11.1"
   },
-  "packageManager": "pnpm@12.18.0",
+  "packageManager": "pnpm@12.30.1",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "access": "public"
@@ -56,20 +56,20 @@
     "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
-    "@d1g1tal/tsbuild": "^3.1.0",
+    "@d1g1tal/tsbuild": "^4.0.3",
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
-    "@types/node": "^26.6.6",
-    "@typescript/native": "npm:typescript@^7.0.2",
-    "@vitest/browser-playwright": "5.1.0",
-    "@vitest/coverage-v8": "5.1.0",
-    "eslint": "^10.14.0",
+    "@types/node": "^26.6.12",
+    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "^10.17.0",
     "eslint-plugin-compat": "^7.0.2",
-    "eslint-plugin-jsdoc": "^65.4.5",
-    "playwright": "^1.65.0",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-eslint": "^8.72.1",
-    "vitest": "^5.1.0"
+    "eslint-plugin-jsdoc": "^65.9.2",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "typescript-eslint": "^8.77.0",
+    "typescript6": "npm:@typescript/typescript6@^6.0.2",
+    "vitest": "^5.1.2"
   },
   "browserslist": [
     "defaults",

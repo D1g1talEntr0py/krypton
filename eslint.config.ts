@@ -1,3 +1,4 @@
+import './scripts/eslint-typescript6.ts';
 import eslint from '@eslint/js';
 import tslint from 'typescript-eslint';
 import eslintPluginCompat from 'eslint-plugin-compat';
@@ -17,7 +18,7 @@ export default defineConfig({
 	languageOptions: {
 		parser: tslint.parser,
 		parserOptions: {
-			project: true,
+			projectService: true,
 			ecmaFeatures: { impliedStrict: true },
 			tsconfigRootDir: import.meta.dirname,
 			allowAutomaticSingleRunInference: true,
@@ -55,4 +56,7 @@ export default defineConfig({
 			ignoreRestSiblings: true
 		}]
 	}
+}, {
+    ...tslint.configs.disableTypeChecked,
+    files: ['scripts/**/*.ts']
 });
